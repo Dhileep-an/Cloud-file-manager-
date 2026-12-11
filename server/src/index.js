@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import { config } from './config.js';
@@ -7,6 +10,11 @@ import { createStorageProvider } from './storage/storageProvider.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createItemsRouter } from './routes/items.js';
 import { createSharesRouter } from './routes/shares.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistDir = path.resolve(__dirname, '../../client/dist');
+const clientIndexHtml = path.join(clientDistDir, 'index.html');
 
 async function bootstrap() {
   const db = getDb();
@@ -26,6 +34,20 @@ async function bootstrap() {
   app.use('/api/auth', createAuthRouter(storage));
   app.use('/api/items', createItemsRouter(storage));
   app.use('/api/shares', createSharesRouter(storage));
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
+  if (fs.existsSync(clientDistDir) && fs.existsSync(clientIndexHtml)) {
+    app.use(express.static(clientDistDir));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) {
+        return next();
+      }
+      return res.sendFile(clientIndexHtml);
+    });
+  }
 
   app.use((err, _req, res, _next) => {
     if (err?.code === 'LIMIT_FILE_SIZE') {

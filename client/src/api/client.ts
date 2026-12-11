@@ -29,8 +29,10 @@ export function setStoredToken(token: string | null, persist = true): void {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_BASE}/api`,
 });
 
 api.interceptors.request.use((config) => {
@@ -45,14 +47,14 @@ export function getItemContentUrl(itemId: string, download = false): string {
   const token = getStoredToken() || '';
   const params = new URLSearchParams({ token });
   if (download) params.set('download', '1');
-  return `/api/items/${itemId}/content?${params.toString()}`;
+  return `${API_BASE}/api/items/${itemId}/content?${params.toString()}`;
 }
 
 export function getPublicShareContentUrl(shareToken: string, download = false): string {
   const params = new URLSearchParams();
   if (download) params.set('download', '1');
   const qs = params.toString();
-  return `/api/shares/public/${shareToken}/content${qs ? `?${qs}` : ''}`;
+  return `${API_BASE}/api/shares/public/${shareToken}/content${qs ? `?${qs}` : ''}`;
 }
 
 export const authApi = {
