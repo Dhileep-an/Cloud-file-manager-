@@ -1,0 +1,15 @@
+{
+  "name": "aero-drive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Modern full-stack Cloud File Manager application",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
